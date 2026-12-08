@@ -187,9 +187,17 @@ namespace PipedEverything
             // trick sim to not emit
             if (emitting)
                 __instance.dirty = true;
+            // TryStore can synchronously stop the building when its output buffer fills.
+            bool activeAfterStorage = __instance.simActive;
             __instance.simActive = false;
-            __instance.UnsafeUpdate(dt);
-            __instance.simActive = true;
+            try
+            {
+                __instance.UnsafeUpdate(dt);
+            }
+            finally
+            {
+                __instance.simActive = activeAfterStorage;
+            }
 
             Game.Instance.accumulators.Accumulate(__instance.accumulator, mass);
             if (__instance.element == SimHashes.Oxygen)
