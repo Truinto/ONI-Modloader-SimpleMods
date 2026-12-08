@@ -78,8 +78,8 @@ namespace CustomizeBuildings
 
                     float mass_output = instance.AddElement(cell_idx, element, mass, temperatureNew, disease_idx, disease_count);
 
-                    float DPU_removed = temperatureCooled * primaryElement.Element.specificHeatCapacity * mass_output;
-                    slider.CurrentDPU = DPU_removed;
+                    float dpu_removed = temperatureCooled * primaryElement.Element.specificHeatCapacity * mass_output;
+                    slider.CurrentDPU = dpu_removed;
 
                     return mass_output;
                 }
@@ -90,12 +90,12 @@ namespace CustomizeBuildings
     [HarmonyPatch(typeof(AirConditioner), nameof(AirConditioner.UpdateState))]
     public static class AirConditioner_Patch2
     {
-        public static float factor = CustomizeBuildingsState.Instance.AirConditionerHeatEfficiency;
+        public static float Factor = CustomizeBuildingsState.Instance.AirConditionerHeatEfficiency;
 
         public static bool Prepare()
         {
-            factor = CustomizeBuildingsState.Instance.AirConditionerHeatEfficiency;
-            return factor != 1f || CustomizeBuildingsState.Instance.AirConditionerAbsoluteOutput;
+            Factor = CustomizeBuildingsState.Instance.AirConditionerHeatEfficiency;
+            return Factor != 1f || CustomizeBuildingsState.Instance.AirConditionerAbsoluteOutput;
         }
 
         public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions, ILGenerator generator, MethodBase original)
@@ -112,7 +112,7 @@ namespace CustomizeBuildings
             {
                 if (__instance.temperatureDelta > 0f) // HVAC patch
                     return __stack;
-                return Math.Min(-4f, __stack) * factor; // -4 is negated in code; this ensures the building emits at least 4 units of heat
+                return Math.Min(-4f, __stack) * Factor; // -4 is negated in code; this ensures the building emits at least 4 units of heat
             }
         }
     }
@@ -123,16 +123,14 @@ namespace CustomizeBuildings
         public LocString? TextLogic;
 
         #region OnSpawn
-        private EnergyConsumer energyConsumer = null!;
-        private float factorDPU = 1f;
+        private EnergyConsumer _EnergyConsumer = null!;
+        private float _FactorDPU = 1f;
 
         public override void OnSpawn()
         {
             base.OnSpawn();
-            energyConsumer = GetComponent<EnergyConsumer>();
-            if (CustomizeBuildingsState.Instance.AirConditionerAbsolutePowerFactor <= 0f)
-                CustomizeBuildingsState.Instance.AirConditionerAbsolutePowerFactor = 0.0001f;
-            factorDPU = energyConsumer.WattsNeededWhenActive / (10000f * CustomizeBuildingsState.Instance.AirConditionerAbsolutePowerFactor);
+            _EnergyConsumer = GetComponent<EnergyConsumer>();
+            _FactorDPU = _EnergyConsumer.WattsNeededWhenActive / (10000f * CustomizeBuildingsState.Instance.AirConditionerAbsolutePowerFactor);
         }
         #endregion
 
@@ -189,47 +187,46 @@ namespace CustomizeBuildings
             //else if (handle != Guid.Empty)
             //    handle = selectable.RemoveStatusItem(handle);
 
-            if (energyConsumer != null)
-                energyConsumer.BaseWattageRating = Math.Min(energyConsumer.WattsNeededWhenActive, 100f + (Math.Abs(CurrentDPU) * factorDPU));
+            _EnergyConsumer?.BaseWattageRating = Math.Min(_EnergyConsumer.WattsNeededWhenActive, 100f + (Math.Abs(CurrentDPU) * _FactorDPU));
             //Helpers.Print($" dt={dt}, CurrentDPU={CurrentDPU}, factorDPU={factorDPU}, Rating={energyConsumer.BaseWattageRating}");
         }
 
         public bool TooHot()
         {
-            this.monitorCells.Clear();
+            this._MonitorCells.Clear();
             int cell = Grid.PosToCell(this.transform.GetPosition());
-            GameUtil.GetNonSolidCells(cell, radius, this.monitorCells);
+            GameUtil.GetNonSolidCells(cell, _Radius, this._MonitorCells);
             int count = 0;
             float summ = 0f;
-            for (int i = 0; i < this.monitorCells.Count; i++)
+            for (int i = 0; i < this._MonitorCells.Count; i++)
             {
-                if (Grid.Mass[this.monitorCells[i]] > minimumCellMass)
+                if (Grid.Mass[this._MonitorCells[i]] > _MinimumCellMass)
                 {
                     count++;
-                    summ += Grid.Temperature[this.monitorCells[i]];
+                    summ += Grid.Temperature[this._MonitorCells[i]];
                 }
             }
-            return count <= 0 || summ / count >= this.hotTemperature;
+            return count <= 0 || summ / count >= this.HotTemperature;
         }
 
         public bool TooHotFast()
         {
             int cell = Grid.PosToCell(this.transform.GetPosition());
-            return Grid.Mass[cell] <= 0 || Grid.Temperature[cell] >= this.hotTemperature;
+            return Grid.Mass[cell] <= 0 || Grid.Temperature[cell] >= this.HotTemperature;
         }
 
-        public float hotTemperature = 273.15f + 60f;
-        public float lastMass;
+        public float HotTemperature = 273.15f + 60f;
+        public float LastMass;
 
 #pragma warning disable
         private Guid handle;
         [MyCmpReq] private KSelectable selectable;
         [MyCmpReq] private Operational operational;
 #pragma warning restore
-        private static readonly Operational.Flag hotFlag = new("TooHot", Operational.Flag.Type.Requirement);
-        private const int radius = 2;
-        private const float minimumCellMass = 0;
-        private List<int> monitorCells = new();
+        private static readonly Operational.Flag _HotFlag = new("TooHot", Operational.Flag.Type.Requirement);
+        private const int _Radius = 2;
+        private const float _MinimumCellMass = 0;
+        private List<int> _MonitorCells = new();
         #endregion
     }
 
@@ -256,15 +253,13 @@ namespace CustomizeBuildings
     [SerializationConfig(KSerialization.MemberSerialization.OptIn)]
     public class SpaceHeaterSlider : SliderTemperatureSideScreen, ISim1000ms
     {
-        [MyCmpGet] private SpaceHeater? spaceHeater;
-        [MyCmpGet] private MinimumOperatingTemperature? minTemp;
+        [MyCmpGet] private SpaceHeater? _SpaceHeater;
+        [MyCmpGet] private MinimumOperatingTemperature? _MinTemp;
 
         public override void Update()
         {
-            if (spaceHeater != null)
-                spaceHeater.targetTemperature = SetTemperature;
-            if (minTemp != null)
-                minTemp.minimumTemperature = SetTemperature;
+            _SpaceHeater?.targetTemperature = SetTemperature;
+            _MinTemp?.minimumTemperature = SetTemperature;
         }
 
         public void Sim1000ms(float dt)
@@ -272,5 +267,4 @@ namespace CustomizeBuildings
             CurrentValue = Grid.Temperature[Grid.PosToCell(this)];
         }
     }
-
 }

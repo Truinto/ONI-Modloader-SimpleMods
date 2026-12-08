@@ -7,7 +7,7 @@
 		<SolutionDir Condition="'$(SolutionDir)'==''">$(MSBuildThisFileDirectory)</SolutionDir>
 	</PropertyGroup>
 	
-	<Import Condition="Exists('./@Shared/Directory.Build.props.shared')" Project="./@Shared/Directory.Build.props.shared" />
+	<Import Condition="Exists('$(SolutionDir)/@Shared/Directory.Build.props.shared')" Project="$(SolutionDir)/@Shared/Directory.Build.props.shared" />
 	<Import Condition="Exists('Directory.Build.props.user')" Project="Directory.Build.props.user" />
 	<Import Condition="Exists('Directory.Build.props.default')" Project="Directory.Build.props.default" />
 </Project>

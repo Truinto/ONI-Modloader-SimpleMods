@@ -34,7 +34,7 @@ namespace PipedEverything
 
             bool shouldStore(bool storeOutput, KMonoBehaviour __instance, [LocalParameter(IndexByType = 0)] Element element)
             {
-                return storeOutput || __instance.GetComponent<PortDisplayController>()?.IsOutputConnected(element) == true;
+                return storeOutput || __instance.GetComponent<PortDisplayController>()?.IsOutputConnected(element) is true;
             }
         }
 
@@ -54,7 +54,7 @@ namespace PipedEverything
 
             bool shouldStore(bool storeOutput, KMonoBehaviour __instance, [LocalParameter(IndexByType = 0)] Element element)
             {
-                return storeOutput || __instance.GetComponent<PortDisplayController>()?.IsOutputConnected(element) == true;
+                return storeOutput || __instance.GetComponent<PortDisplayController>()?.IsOutputConnected(element) is true;
             }
         }
 
@@ -80,7 +80,7 @@ namespace PipedEverything
 
             bool shouldDrop(bool shouldDrop, AutoStorageDropper.Instance __instance, [LocalParameter(IndexByType = 0)] PrimaryElement element, [LocalParameter("controller")] PortDisplayController controller)
             {
-                return shouldDrop && controller?.IsOutputConnected(element.Element) != true;
+                return shouldDrop && controller?.IsOutputConnected(element.Element) is not true;
             }
         }
 
@@ -128,7 +128,7 @@ namespace PipedEverything
 
             bool patch(ComplexRecipe.RecipeElement instance, ComplexFabricator __instance)
             {
-                return instance.storeElement || __instance.GetComponent<PortDisplayController>()?.IsOutputConnected(instance.material.ToElement()) == true;
+                return instance.storeElement || __instance.GetComponent<PortDisplayController>()?.IsOutputConnected(instance.material.ToElement()) is true;
             }
         }
 
@@ -187,17 +187,11 @@ namespace PipedEverything
             // trick sim to not emit
             if (emitting)
                 __instance.dirty = true;
-            // TryStore can synchronously stop the building when its output buffer fills.
+            // storage events in TryStore can stop the building, when its output buffer fills, so we save and restore the state
             bool activeAfterStorage = __instance.simActive;
             __instance.simActive = false;
-            try
-            {
-                __instance.UnsafeUpdate(dt);
-            }
-            finally
-            {
-                __instance.simActive = activeAfterStorage;
-            }
+            __instance.UnsafeUpdate(dt);
+            __instance.simActive = activeAfterStorage;
 
             Game.Instance.accumulators.Accumulate(__instance.accumulator, mass);
             if (__instance.element == SimHashes.Oxygen)

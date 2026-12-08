@@ -103,8 +103,9 @@ namespace PipedEverything
 
             new PipeConfig(SupermaterialRefineryConfig.ID, true, x: 0, y: 0, "Solid") { StorageCapacity = 500f },
 
-            new PipeConfig(ApothecaryConfig.ID, true, x: 0, y: 0, SimHashes.Water, SimHashes.LiquidGunk),
-            new PipeConfig(ApothecaryConfig.ID, true, x: 0, y: 1, "Solid") { StorageCapacity = 500f },
+            new PipeConfig(ApothecaryConfig.ID, true, x: 0, y: 0, SimHashes.Water),
+            new PipeConfig(ApothecaryConfig.ID, true, x: 0, y: 2, SimHashes.LiquidGunk),
+            new PipeConfig(ApothecaryConfig.ID, true, x: 0, y: 1, "Solid") { StorageCapacity = 50f },
             new PipeConfig(ApothecaryConfig.ID, false, x: 1, y: 0, SimHashes.DirtyWater),
             new PipeConfig(ApothecaryConfig.ID, false, x: 1, y: 1, "Solid"),
 
@@ -141,7 +142,7 @@ namespace PipedEverything
             new PipeConfig(RefrigeratorConfig.ID, true, x: 0, y: 0, "Solid") { StorageCapacity = float.PositiveInfinity },
             new PipeConfig(EspressoMachineConfig.ID, true, x: 0, y: 0, "Solid"),
             new PipeConfig(SodaFountainConfig.ID, true, x: 0, y: 1, SimHashes.CarbonDioxide),
-            new PipeConfig(WaterCoolerConfig.ID, true, x: 0, y: 1, SimHashes.Water),
+            new PipeConfig(WaterCoolerConfig.ID, true, x: 0, y: 1, SimHashes.Water, SimHashes.Milk, SimHashes.Ink),
 
             // Advanced Generator+
             new PipeConfig("RefinedCarbonGenerator", true, x: 0, y: 0, SimHashes.RefinedCarbon),

@@ -1,5 +1,8 @@
 # Changelog
 
+## [1.0.36.0] U60-764961-SCRPAN (release)
+- fixed infinite output glitch
+
 ## [1.0.35.0] U59-744825-SCRPAN (release)
 - fixed default config causing a warning
 
