@@ -75,7 +75,6 @@ namespace CustomizePlants
             }
         }
 
-
         // enables converter/consumer when plant is no longer wilt
         [HarmonyPatch(typeof(SaltPlant), nameof(SaltPlant.OnWiltRecover))]
         [HarmonyPrefix]
@@ -91,7 +90,6 @@ namespace CustomizePlants
             }
             return false;
         }
-
 
         // disables converter/consumer when plant is wilt
         [HarmonyPatch(typeof(SaltPlant), nameof(SaltPlant.OnWilt))]
@@ -158,11 +156,15 @@ namespace CustomizePlants
 
         public static void ProcessPlant(GameObject plant)
         {
+            if (plant == null || CustomizePlantsState.Instance.IgnoreList.Contains(plant.name))
+                return;
+
             var match = PlantLookupPatch.FindBetweenLink.Match(plant.GetProperName() ?? "null");
             string? displayName = match.Success ? match.Groups[1].Value : null;
 
             PlantData? setting = CustomizePlantsState.Instance.PlantSettings?.FirstOrDefault(t => t.id == plant.PrefabID() || t.id == displayName);
-            if (setting == null) return;
+            if (setting == null)
+                return;
 
             #region trait fix
             plant.AddOrGet<Traits>();
@@ -209,7 +211,7 @@ namespace CustomizePlants
                 }
 
                 var seedProducer = plant.GetComponent<SeedProducer>(); // this fixes the missing mutantion on deco plant seeds
-                if (seedProducer != null && plant.PrefabID() != ButterflyPlantConfig.ID && plant.PrefabID() != CritterTrapPlantConfig.ID)
+                if (seedProducer != null && !PLANTS.PLANT_NO_MUTATIONS.Contains(plant.PrefabID()))
                 {
                     seedProducer.seedInfo.productionType = SeedProducer.ProductionType.Harvest;
                     seedProducer.seedInfo.newSeedsProduced = 1;
@@ -258,7 +260,7 @@ namespace CustomizePlants
                         cropDuration: setting.fruit_grow_time ?? 180f,
                         renewable: setting.fruit_renewable ?? true
                     );
-                    plant.GetComponent<KPrefabID>().prefabInitFn += (GameObject inst) =>
+                    plant.GetComponent<KPrefabID>().prefabInitFn += inst =>
                     {
                         inst.GetComponent<Crop>().Configure(cropval);
                     };
@@ -270,7 +272,7 @@ namespace CustomizePlants
                     if (setting.id != ForestTreeConfig.ID)  // don't harvest arbor trees directly
                         plant.AddOrGet<Harvestable>();
                     plant.AddOrGet<HarvestDesignatable>();
-                    if (DlcManager.FeaturePlantMutationsEnabled())
+                    if (DlcManager.FeaturePlantMutationsEnabled() && !PLANTS.PLANT_NO_MUTATIONS.Contains(plant.PrefabID()))
                     {
                         var mutant = plant.AddOrGet<MutantPlant>();
                         mutant.SpeciesID = plant.GetComponent<KPrefabID>().PrefabTag;
@@ -310,28 +312,36 @@ namespace CustomizePlants
             #region illumination
             if (setting.illumination != null)
             {
-                var illumination = plant.GetComponent<IlluminationVulnerable>();
-
-                if (setting.illumination == 0f)
+                var coral = plant.GetDef<OxyCoral.Def>();
+                if (coral != null)
                 {
-                    if (illumination != null)
-                        UnityEngine.Object.DestroyImmediate(illumination);
-                }
-                else if (setting.illumination < 0f)
-                {
-                    illumination ??= plant.AddOrGet<IlluminationVulnerable>();
-                    illumination.SetPrefersDarkness(true);
-                }
-                else if (setting.illumination == 1f)
-                {
-                    illumination ??= plant.AddOrGet<IlluminationVulnerable>();
-                    illumination.SetPrefersDarkness(false);
+                    coral.MinLuxRequired = (int)setting.illumination;
                 }
                 else
                 {
-                    if (illumination != null)
-                        UnityEngine.Object.DestroyImmediate(illumination);
-                    EnsureAttribute(modifiers, baseTrait, Db.Get().PlantAttributes.MinLightLux.Id, setting.illumination.Value);
+                    var illumination = plant.GetComponent<IlluminationVulnerable>();
+
+                    if (setting.illumination == 0f)
+                    {
+                        if (illumination != null)
+                            UnityEngine.Object.DestroyImmediate(illumination);
+                    }
+                    else if (setting.illumination < 0f)
+                    {
+                        illumination ??= plant.AddOrGet<IlluminationVulnerable>();
+                        illumination.SetPrefersDarkness(true);
+                    }
+                    else if (setting.illumination == 1f)
+                    {
+                        illumination ??= plant.AddOrGet<IlluminationVulnerable>();
+                        illumination.SetPrefersDarkness(false);
+                    }
+                    else
+                    {
+                        if (illumination != null)
+                            UnityEngine.Object.DestroyImmediate(illumination);
+                        EnsureAttribute(modifiers, baseTrait, Db.Get().PlantAttributes.MinLightLux.Id, setting.illumination.Value);
+                    }
                 }
             }
             #endregion
@@ -342,8 +352,8 @@ namespace CustomizePlants
                 pressure.safe_atmospheres.Clear();
                 foreach (string safe_element in setting.safe_elements)
                 {
-                    Element element = ElementLoader.FindElementByName(safe_element);
-                    if (element == null)
+                    var element = safe_element.ToElement();
+                    if (element.id == 0)
                         Helpers.PrintDialog("Element for safe_element does not exist: " + safe_element);
                     else
                         pressure.safe_atmospheres.Add(element);

@@ -13,11 +13,11 @@ using Config;
 
 namespace CustomizePlants
 {
-    [ConfigFile("CustomizePlants.json", true, true, typeof(Config.TranslationResolver))]
+    [ConfigFile("CustomizePlants.json", true, true, null)]
     [RestartRequired]
     public class CustomizePlantsState : BaseSettings<CustomizePlantsState>, IManualConfig
     {
-        public override int Version { get; set; } = 44;
+        public override int Version { get; set; } = 45;
 
         #region $Buttons
         [Option("CustomizePlants.LOCSTRINGS.ResetToCustomDefault_Title", "CustomizePlants.LOCSTRINGS.ResetToCustomDefault_ToolTip", "", null)]
@@ -119,10 +119,6 @@ namespace CustomizePlants
             new(id: EvilFlowerConfig.ID, pressures: [0f, 0f, 5f], safe_elements: ["CarbonDioxide", "ChlorineGas"], output_element: "ChlorineGas", output_rate: 0.012f)
         };
 
-        public Dictionary<string, Dictionary<string, int>> SpecialCropSettings { get; set; } = new Dictionary<string, Dictionary<string, int>>() {
-            { "placeholder1", new Dictionary<string, int>() { { "Algae", 40 }, { "Clay", 20 } } }
-        };
-
         public bool print_mutations { get; set; } = false;
 
         public HashSet<PlantMutationData> MutationSettings { get; set; } = new HashSet<PlantMutationData>()
@@ -131,7 +127,6 @@ namespace CustomizePlants
         #endregion
 
         #region Extras
-
         [Option("CustomizePlants.LOCSTRINGS.MutantPlantsDropSeeds_Title", "CustomizePlants.LOCSTRINGS.MutantPlantsDropSeeds_ToolTip", "Extras", null)]
         public bool MutantPlantsDropSeeds { get; set; } = true;
         [Option("CustomizePlants.LOCSTRINGS.SeedsGoIntoAnyFlowerPots_Title", "CustomizePlants.LOCSTRINGS.SeedsGoIntoAnyFlowerPots_ToolTip", "Extras", null)]

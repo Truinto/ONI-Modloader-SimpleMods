@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.0.57.0] U60-766861-SCRPAN (release)
+- fixed illumination setting for OxyCoral
+- fixed Tower Kelp by excluding it from new mutations
+
 ## [1.0.56.0] U60-764025-SCRPAN (release)
 - updated fruits logic for new update
 

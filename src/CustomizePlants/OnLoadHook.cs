@@ -129,12 +129,22 @@ namespace CustomizePlants
             typeof(TubeWormConfig),
         ];
 
-        public static readonly Type[] CLASSES_NOPREVIEW = [
-            typeof(ForestTreeBranchConfig),
-            typeof(SuperWormPlantConfig),
-            typeof(SpaceTreeBranchConfig),
-            typeof(SeaTreeBranchConfig),
-            typeof(VineBranchConfig),
+        public static readonly Type[] CLASSES_NOPREVIEW = [ // what was this for?
+            // typeof(ForestTreeBranchConfig),
+            // typeof(SuperWormPlantConfig),
+            // typeof(SpaceTreeBranchConfig),
+            // typeof(SeaTreeBranchConfig),
+            // typeof(VineBranchConfig),
+        ];
+
+        public static readonly Tag[] PLANT_NO_MUTATIONS = [
+            ButterflyPlantConfig.ID,
+            CritterTrapPlantConfig.ID,
+            SeaTreeBranchConfig.ID,
+            ForestTreeBranchConfig.ID,
+            SuperWormPlantConfig.ID,
+            SpaceTreeBranchConfig.ID,
+            VineBranchConfig.ID,
         ];
     }
 
@@ -143,8 +153,7 @@ namespace CustomizePlants
     {
         public static void Prefix(KPrefabID prefab)
         {
-            if (prefab != null && !CustomizePlantsState.Instance.IgnoreList.Contains(prefab.gameObject.name))
-                PlantHelper.ProcessPlant(prefab.gameObject);
+            PlantHelper.ProcessPlant(prefab.gameObject);
         }
     }
 
@@ -178,7 +187,7 @@ namespace CustomizePlants
                         if (nameDll != "Assembly-CSharp.dll")
                         {
                             nameDll = nameDll.Replace("-merged.dll", "*.dll");
-                            string[] dlls = Directory.GetFiles(Config.PathHelper.ModsDirectory, nameDll, SearchOption.AllDirectories);
+                            string[] dlls = Directory.GetFiles(Path.Combine(Util.RootFolder(), "mods"), nameDll, SearchOption.AllDirectories);
                             if (dlls.Length == 0) throw new FileNotFoundException("ModPlants: could not find mod: " + nameDll);
 
                             foreach (string dll in dlls)
